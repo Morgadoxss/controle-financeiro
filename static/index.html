@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle Financeiro</title>
+<style>
+  :root{
+    --canvas:#F3F2F1; --visual:#FFFFFF; --border:#E1DFDD; --text:#252423;
+    --muted:#605E5C; --blue:#118DFF; --orange:#E66C37; --teal:#01B8AA;
+    --green:#107C10; --red:#D13438; --header:#FFFFFF;
+  }
+  body.dark{
+    --canvas:#1B1A19; --visual:#252423; --border:#3B3A39; --text:#F3F2F1;
+    --muted:#C8C6C4; --header:#252423;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--canvas);color:var(--text);font-size:14px}
+  header{background:var(--header);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0;font-weight:600}
+  header .sub{color:var(--muted);font-size:12px}
+  header .spacer{flex:1}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px}
+  .slicers{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+  .slicer{display:flex;flex-direction:column;gap:3px}
+  .slicer label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  select,input{font:inherit;padding:7px 9px;border:1px solid var(--border);border-radius:2px;background:var(--visual);color:var(--text)}
+  button{font:inherit;padding:8px 14px;border:1px solid var(--border);border-radius:2px;background:var(--visual);color:var(--text);cursor:pointer;font-weight:600}
+  button.primary{background:#2563EB;border-color:#2563EB;color:#fff}
+  button.small{padding:4px 9px;font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .visual{background:var(--visual);border:1px solid var(--border);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:14px;grid-column:span 12}
+  .visual h2{font-size:13px;font-weight:600;margin:0 0 10px}
+  .kpi{grid-column:span 6}
+  .kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  .kpi .value{font-size:26px;font-weight:600;margin-top:4px}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .bar-row{display:grid;grid-template-columns:96px 1fr 84px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+  .bar-track{background:var(--canvas);height:16px;position:relative}
+  .bar-fill{height:100%;background:var(--orange)}
+  .bar-val{text-align:right;font-variant-numeric:tabular-nums}
+  .goal-track{background:var(--canvas);height:20px;border:1px solid var(--border)}
+  .goal-fill{height:100%;background:var(--teal);max-width:100%}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--border);padding:6px 8px}
+  td{padding:7px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  .table-scroll{overflow-x:auto}
+  .empty{color:var(--muted);padding:16px 0;text-align:center}
+  dialog{border:1px solid var(--border);border-radius:2px;background:var(--visual);color:var(--text);width:min(440px,92vw);padding:20px}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .form{display:grid;gap:10px}
+  .form label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:3px}
+  .form .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+  @media(min-width:760px){
+    .kpi{grid-column:span 3}
+    .half{grid-column:span 6}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Controle Financeiro</h1>
+    <div class="sub">Receitas, despesas e meta de economia · Python + FastAPI</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="small" id="themeBtn" type="button">Tema escuro</button>
+  <button class="primary" id="newBtn" type="button">+ Novo lançamento</button>
+</header>
+
+<div class="wrap">
+  <div class="slicers">
+    <div class="slicer"><label for="month">Mês</label><input type="month" id="month"></div>
+    <div class="slicer"><label for="typeFilter">Tipo</label>
+      <select id="typeFilter"><option value="">Todos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option></select></div>
+    <div class="slicer"><label for="catFilter">Categoria</label><select id="catFilter"><option value="">Todas</option></select></div>
+    <div class="slicer"><label>&nbsp;</label><button id="csvBtn" type="button">Exportar CSV do mês</button></div>
+  </div>
+
+  <div class="grid">
+    <section class="visual kpi"><div class="label">Receitas do mês</div><div class="value pos" id="kReceitas">—</div></section>
+    <section class="visual kpi"><div class="label">Despesas do mês</div><div class="value neg" id="kDespesas">—</div></section>
+    <section class="visual kpi"><div class="label">Saldo do mês</div><div class="value" id="kSaldo">—</div></section>
+    <section class="visual kpi"><div class="label">Lançamentos</div><div class="value" id="kQtd">—</div></section>
+
+    <section class="visual half">
+      <h2>Meta mensal de economia</h2>
+      <div class="goal-track"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+      <p id="goalText" style="color:var(--muted)"></p>
+      <form id="goalForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="number" id="goalInput" min="0" step="10" placeholder="Nova meta (R$)" style="width:160px">
+        <button type="submit" class="small">Definir meta</button>
+      </form>
+    </section>
+
+    <section class="visual half">
+      <h2>Despesas por categoria</h2>
+      <div id="catChart"><div class="empty">Sem despesas no mês.</div></div>
+    </section>
+
+    <section class="visual">
+      <h2>Receitas x despesas — últimos 6 meses</h2>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Receitas</span><span><i style="background:var(--orange)"></i>Despesas</span></div>
+      <div id="evoChart"></div>
+    </section>
+
+    <section class="visual">
+      <h2>Lançamentos do mês</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Pagamento</th><th style="text-align:right">Valor</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+      <div class="empty" id="emptyList" hidden>Nenhum lançamento com esses filtros.</div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle" style="margin-top:0;font-size:16px">Novo lançamento</h2>
+  <form class="form" id="txForm">
+    <label>Tipo
+      <select id="fType"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></label>
+    <label>Descrição <input id="fDesc" required maxlength="120" placeholder="Ex.: Mercado da semana"></label>
+    <label>Valor (R$) <input id="fAmount" type="number" min="0.01" step="0.01" required></label>
+    <label>Categoria <select id="fCategory"></select></label>
+    <label>Data <input id="fDate" type="date" required></label>
+    <label>Forma de pagamento <select id="fPayment"></select></label>
+    <div class="row">
+      <button type="button" id="cancelBtn">Cancelar</button>
+      <button type="submit" class="primary">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const monthNames = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+let meta = {categorias_receita:[], categorias_despesa:[], formas_pagamento:[]};
+let editingId = null;
+
+const now = new Date();
+$("month").value = now.toISOString().slice(0,7);
+if (localStorage.getItem("cf-theme") === "dark") document.body.classList.add("dark");
+
+$("themeBtn").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("cf-theme", document.body.classList.contains("dark") ? "dark" : "light");
+};
+
+function fillCategories(select, type, keepAll) {
+  const cats = type === "receita" ? meta.categorias_receita
+    : type === "despesa" ? meta.categorias_despesa
+    : [...meta.categorias_receita, ...meta.categorias_despesa];
+  select.innerHTML = (keepAll ? '<option value="">Todas</option>' : "") +
+    [...new Set(cats)].map(c => `<option>${c}</option>`).join("");
+}
+
+async function load() {
+  const month = $("month").value;
+  const params = new URLSearchParams({month});
+  if ($("typeFilter").value) params.set("type", $("typeFilter").value);
+  if ($("catFilter").value) params.set("category", $("catFilter").value);
+
+  const [summary, txs] = await Promise.all([
+    fetch(`/api/summary?month=${month}`).then(r => r.json()),
+    fetch(`/api/transactions?${params}`).then(r => r.json()),
+  ]);
+
+  $("kReceitas").textContent = fmt(summary.receitas);
+  $("kDespesas").textContent = fmt(summary.despesas);
+  const saldo = $("kSaldo");
+  saldo.textContent = fmt(summary.saldo);
+  saldo.className = "value " + (summary.saldo >= 0 ? "pos" : "neg");
+  $("kQtd").textContent = summary.lancamentos;
+
+  const pct = Math.min(summary.meta_progresso_pct, 100);
+  $("goalFill").style.width = pct + "%";
+  $("goalText").textContent = summary.meta_mensal > 0
+    ? `${fmt(Math.max(summary.saldo,0))} de ${fmt(summary.meta_mensal)} (${summary.meta_progresso_pct}%)`
+    : "Defina uma meta mensal de economia.";
+
+  const cats = summary.despesas_por_categoria;
+  const maxCat = Math.max(...cats.map(c => c.total), 1);
+  $("catChart").innerHTML = cats.length ? cats.map(c => `
+    <div class="bar-row"><span>${c.category}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${c.total/maxCat*100}%"></div></div>
+      <span class="bar-val">${fmt(c.total)}</span></div>`).join("")
+    : '<div class="empty">Sem despesas no mês.</div>';
+
+  const evo = summary.evolucao_6_meses;
+  const maxEvo = Math.max(...evo.flatMap(m => [m.receitas, m.despesas]), 1);
+  const W = 720, H = 190, base = 160, groupW = W / evo.length, barW = 26;
+  const bars = evo.map((m, i) => {
+    const x = i * groupW + groupW/2 - barW - 2;
+    const rh = m.receitas / maxEvo * 130, dh = m.despesas / maxEvo * 130;
+    const label = monthNames[Number(m.month.slice(5,7)) - 1] + "/" + m.month.slice(2,4);
+    return `<rect x="${x}" y="${base-rh}" width="${barW}" height="${rh}" fill="#118DFF"><title>Receitas ${label}: ${fmt(m.receitas)}</title></rect>
+      <rect x="${x+barW+4}" y="${base-dh}" width="${barW}" height="${dh}" fill="#E66C37"><title>Despesas ${label}: ${fmt(m.despesas)}</title></rect>
+      <text x="${i*groupW+groupW/2}" y="${base+18}" text-anchor="middle" font-size="11" fill="currentColor">${label}</text>`;
+  }).join("");
+  $("evoChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">
+    <line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--border)"/>${bars}</svg>`;
+
+  $("tbody").innerHTML = txs.map(t => `
+    <tr>
+      <td>${t.date.split("-").reverse().join("/")}</td>
+      <td>${t.description}</td><td>${t.category}</td><td>${t.payment_method}</td>
+      <td style="text-align:right" class="${t.type === "receita" ? "pos" : "neg"}">
+        ${t.type === "receita" ? "+" : "−"} ${fmt(t.amount)}</td>
+      <td style="white-space:nowrap">
+        <button class="small" onclick="editTx(${t.id})">Editar</button>
+        <button class="small" onclick="deleteTx(${t.id})">Excluir</button></td>
+    </tr>`).join("");
+  $("emptyList").hidden = txs.length > 0;
+  window._txs = txs;
+}
+
+window.editTx = id => {
+  const t = window._txs.find(x => x.id === id);
+  if (!t) return;
+  editingId = id;
+  $("dlgTitle").textContent = "Editar lançamento";
+  $("fType").value = t.type;
+  fillCategories($("fCategory"), t.type, false);
+  $("fDesc").value = t.description;
+  $("fAmount").value = t.amount;
+  $("fCategory").value = t.category;
+  $("fDate").value = t.date;
+  $("fPayment").value = t.payment_method;
+  $("dlg").showModal();
+};
+
+window.deleteTx = async id => {
+  if (!confirm("Excluir este lançamento?")) return;
+  await fetch(`/api/transactions/${id}`, {method:"DELETE"});
+  load();
+};
+
+$("newBtn").onclick = () => {
+  editingId = null;
+  $("dlgTitle").textContent = "Novo lançamento";
+  $("txForm").reset();
+  $("fType").value = "despesa";
+  fillCategories($("fCategory"), "despesa", false);
+  $("fDate").value = new Date().toISOString().slice(0,10);
+  $("dlg").showModal();
+};
+$("cancelBtn").onclick = () => $("dlg").close();
+$("fType").onchange = () => fillCategories($("fCategory"), $("fType").value, false);
+
+$("txForm").onsubmit = async e => {
+  e.preventDefault();
+  const body = {
+    type: $("fType").value, description: $("fDesc").value,
+    amount: Number($("fAmount").value), category: $("fCategory").value,
+    date: $("fDate").value, payment_method: $("fPayment").value,
+  };
+  const res = await fetch(editingId ? `/api/transactions/${editingId}` : "/api/transactions", {
+    method: editingId ? "PUT" : "POST",
+    headers: {"Content-Type":"application/json"}, body: JSON.stringify(body),
+  });
+  if (!res.ok) { alert("Não consegui salvar. Confira os campos."); return; }
+  $("dlg").close();
+  $("month").value = body.date.slice(0,7);
+  load();
+};
+
+$("goalForm").onsubmit = async e => {
+  e.preventDefault();
+  await fetch("/api/goal", {method:"PUT", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({monthly_goal: Number($("goalInput").value || 0)})});
+  load();
+};
+
+$("csvBtn").onclick = () => location.href = `/api/export.csv?month=${$("month").value}`;
+$("month").onchange = load;
+$("typeFilter").onchange = () => { fillCategories($("catFilter"), $("typeFilter").value || null, true); load(); };
+$("catFilter").onchange = load;
+
+fetch("/api/meta").then(r => r.json()).then(m => {
+  meta = m;
+  fillCategories($("catFilter"), null, true);
+  fillCategories($("fCategory"), "despesa", false);
+  $("fPayment").innerHTML = meta.formas_pagamento.map(p => `<option>${p}</option>`).join("");
+  load();
+});
+</script>
+</body>
+</html>
