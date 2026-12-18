@@ -1,6 +1,6 @@
 # Controle Financeiro
 
-Site de controle financeiro pessoal feito em **Python**: lançar receitas e
+Site de controle financeiro pessoal que desenvolvi em **Python**: lançar receitas e
 despesas, acompanhar o saldo do mês, bater a meta de economia e enxergar para
 onde o dinheiro vai — em um dashboard sóbrio, no estilo de relatório Power BI.
 
@@ -68,3 +68,10 @@ controle-financeiro/
 No Render Free o disco é efêmero: ao reiniciar, o SQLite volta aos dados de
 exemplo. Para uso real contínuo, o próximo passo é trocar o SQLite por um
 Postgres gerenciado — a API já está isolada para isso.
+
+## Autor
+
+Desenvolvido por **Guilherme Broggio Sousa** ([@Morgadoxss](https://github.com/Morgadoxss)),
+estudante de Análise e Desenvolvimento de Sistemas (ADS) na UMC.
+
+**Site:** https://controle-financeiro-yipv.onrender.com

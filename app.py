@@ -1,5 +1,7 @@
 """Controle Financeiro — API em Python (FastAPI) + SQLite.
 
+Autor: Guilherme Broggio Sousa (Morgadoxss).
+
 Controle financeiro pessoal: receitas, despesas, meta mensal de economia,
 gráficos por categoria e evolução dos últimos 6 meses, exportação em CSV.
 Os dados de exemplo são fictícios e gerados na primeira execução.
