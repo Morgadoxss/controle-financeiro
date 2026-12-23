@@ -163,6 +163,10 @@
     .bar-row{grid-template-columns:86px 1fr auto;gap:10px}
     .goal-form input{flex:1}
   }
+
+  .demo-badge{display:inline-flex;align-items:center;gap:6px;background:#FEF3C7;color:#92400E;
+    border:1px solid #F59E0B;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  body.dark .demo-badge{background:#3A2E12;color:#FCD34D;border-color:#B45309}
 </style>
 </head>
 <body>
@@ -182,6 +186,7 @@
 <div class="wrap">
   <div class="report-head">
     <h2 id="reportTitle">Finanças pessoais</h2>
+    <span class="demo-badge" id="demoBadge" hidden>Demonstração — dados de exemplo</span>
     <span class="updated" id="updatedAt"></span>
   </div>
 
@@ -558,6 +563,7 @@ $("catFilter").onchange = load;
 
 fetch("/api/meta").then(r => r.json()).then(m => {
   meta = m;
+  $("demoBadge").hidden = !m.demo;
   fillCategories($("catFilter"), null, true);
   fillCategories($("fCategory"), "despesa", false);
   $("fPayment").innerHTML = meta.formas_pagamento.map(p => `<option>${esc(p)}</option>`).join("");

@@ -94,7 +94,7 @@
       });
     }
 
-    var offsets = [2, 1, 0];
+    var offsets = [5, 4, 3, 2, 1, 0];
     for (var i = 0; i < offsets.length; i++) {
       var offset = offsets[i];
       var inicio = mesesAtras(refYear, refMonth, offset);
@@ -103,7 +103,7 @@
         return inicio.year + '-' + pad2(inicio.month) + '-' + pad2(Math.min(d, ultimoDia));
       };
 
-      push('receita', 'Salário mensal', 3200.00, 'Salário', dia(5), 'Pix');
+      push('receita', 'Salário mensal', 3600.00, 'Salário', dia(5), 'Pix');
       push('despesa', 'Aluguel', 1100.00, 'Moradia', dia(10), 'Boleto');
       push('despesa', 'Conta de luz', randUniform(rng, 95, 160), 'Contas', dia(15), 'Boleto');
       push('despesa', 'Internet fibra', 99.90, 'Contas', dia(12), 'Cartão de crédito');
@@ -118,7 +118,7 @@
         push(
           'despesa',
           'Mercado da semana',
-          randUniform(rng, 180, 320),
+          randUniform(rng, 190, 290),
           'Mercado',
           dia(3 + semana * 7),
           'Débito'
@@ -159,7 +159,8 @@
     return {
       nextId: nextId,
       transactions: rows,
-      monthly_goal: 500,
+      monthly_goal: 800,
+      demo: true,
     };
   }
 
@@ -169,7 +170,7 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.transactions)) {
-          return {
+          var store = {
             nextId: Number(parsed.nextId) > 0
               ? Number(parsed.nextId)
               : parsed.transactions.reduce(function (m, r) { return Math.max(m, Number(r.id) || 0); }, 0) + 1,
@@ -177,7 +178,29 @@
             monthly_goal: typeof parsed.monthly_goal === 'number' && parsed.monthly_goal >= 0
               ? parsed.monthly_goal
               : 500,
+            demo: parsed.demo === true,
+            cleared: parsed.cleared === true,
           };
+          // Cópias antigas da demonstração (sem a flag) são reconhecidas
+          // pelo salário de exemplo, para o selo aparecer também nelas.
+          if (!store.demo && store.transactions.some(function (r) {
+            return r && r.description === 'Salário mensal' && Number(r.amount) === 3200;
+          })) {
+            store.demo = true;
+          }
+          var mesAtual = new Date().toISOString().slice(0, 7);
+          var temMesAtual = store.transactions.some(function (r) {
+            return r && String(r.date).slice(0, 7) === mesAtual;
+          });
+          // Sem nenhum lançamento (e sem o usuário ter limpado de propósito)
+          // ou demonstração antiga sem dados do mês atual: semeia de novo.
+          // Dados reais salvos pelo usuário nunca são sobrescritos.
+          if ((!store.transactions.length && !store.cleared) || (store.demo && !temMesAtual)) {
+            var seeded = generateSeed();
+            saveStore(seeded);
+            return seeded;
+          }
+          return store;
         }
       }
     } catch (_) {
@@ -304,6 +327,7 @@
         categorias_receita: CATEGORIAS_RECEITA,
         categorias_despesa: CATEGORIAS_DESPESA,
         formas_pagamento: FORMAS_PAGAMENTO,
+        demo: store.demo === true,
       });
     }
 
@@ -346,6 +370,7 @@
         payment_method: validNew.payment_method,
       };
       store.transactions.push(created);
+      if (store.cleared) store.cleared = false;
       saveStore(store);
       return jsonResponse(created, 201);
     }
@@ -382,6 +407,10 @@
       if (method === 'DELETE') {
         if (idx === -1) return jsonResponse({ detail: 'Lançamento não encontrado' }, 404);
         store.transactions.splice(idx, 1);
+        if (!store.transactions.length) {
+          store.demo = false;
+          store.cleared = true;
+        }
         saveStore(store);
         return jsonResponse({ ok: true });
       }
