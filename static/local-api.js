@@ -230,6 +230,9 @@
 
   function csvCell(value) {
     var s = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(s)) {
+      s = "'" + s;
+    }
     if (/[;"\r\n]/.test(s)) {
       return '"' + s.replace(/"/g, '""') + '"';
     }
@@ -255,7 +258,7 @@
         dataBr, r.type, r.description, r.category, r.payment_method, valorBr,
       ].map(csvCell).join(';'));
     }
-    return lines.join('\r\n') + '\r\n';
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
 
   function downloadCsv(month) {
