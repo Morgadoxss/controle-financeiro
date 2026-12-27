@@ -74,4 +74,4 @@ Postgres gerenciado — a API já está isolada para isso.
 Desenvolvido por **Guilherme Broggio Sousa** ([@Morgadoxss](https://github.com/Morgadoxss)),
 estudante de Análise e Desenvolvimento de Sistemas (ADS) na UMC.
 
-**Site:** https://controle-financeiro-yipv.onrender.com
+**Site:** https://morgadoxss.github.io/controle-financeiro/
