@@ -1,11 +1,21 @@
 # Controle Financeiro
 
+> **No ar, testável agora (GitHub Pages):** https://morgadoxss.github.io/controle-financeiro/ · **Portfólio:** https://morgadoxss.github.io/portfolio/ · **Autor:** Guilherme Broggio Sousa ([@Morgadoxss](https://github.com/Morgadoxss))
+
+![Tela real do Controle Financeiro](docs/preview.jpg)
+
 Site de controle financeiro pessoal que desenvolvi em **Python**: lançar receitas e
 despesas, acompanhar o saldo do mês, bater a meta de economia e enxergar para
 onde o dinheiro vai — em um dashboard sóbrio, no estilo de relatório Power BI.
 
 > Os lançamentos que aparecem ao abrir são fictícios (gerados como exemplo).
 > Nenhum dado financeiro real está no código.
+
+## Estudo de caso
+
+- **Problema:** sem registrar receitas e despesas de forma estruturada, o dinheiro do mês some sem visibilidade por categoria e a meta de economia fica só na intenção.
+- **O que eu fiz:** desenvolvi em Python uma API REST (FastAPI + SQLite) com dashboard estilo Power BI contendo segmentador mensal, KPIs, barra de meta, gráficos por categoria e evolução de 6 meses, mais exportação em CSV compatível com Excel.
+- **Resultado:** aplicação financeira no ar no GitHub Pages para testar lançamentos, filtros por mês/categoria e exportação de CSV pronto para análise no Excel ou Power BI.
 
 ## O que faz
 
@@ -26,7 +36,7 @@ onde o dinheiro vai — em um dashboard sóbrio, no estilo de relatório Power B
 - **Python 3.12** com **FastAPI** (API REST) e **Uvicorn**
 - **SQLite** para persistência (sem servidor de banco separado)
 - Front em HTML/CSS/JavaScript puro, servido pelo próprio FastAPI — sem build
-- Deploy pensado para o Render (plano free), com `render.yaml` pronto
+- Front publicado no **GitHub Pages** (`render.yaml` mantido como opção para o backend)
 
 ## Como rodar
 
@@ -63,15 +73,15 @@ controle-financeiro/
 └── render.yaml
 ```
 
-## Observação sobre o plano free
+## Deploy
 
-No Render Free o disco é efêmero: ao reiniciar, o SQLite volta aos dados de
-exemplo. Para uso real contínuo, o próximo passo é trocar o SQLite por um
-Postgres gerenciado — a API já está isolada para isso.
+O front está publicado no **GitHub Pages** em https://morgadoxss.github.io/controle-financeiro/.
+
+Para rodar o backend FastAPI + SQLite no Render Free (`render.yaml` opcional), note que o disco é efêmero: ao reiniciar, o SQLite volta aos dados de exemplo. Para uso real contínuo, basta trocar o SQLite por um Postgres gerenciado — a API já está isolada para isso.
 
 ## Autor
 
 Desenvolvido por **Guilherme Broggio Sousa** ([@Morgadoxss](https://github.com/Morgadoxss)),
 estudante de Análise e Desenvolvimento de Sistemas (ADS) na UMC.
 
-**Site:** https://controle-financeiro-yipv.onrender.com
+**Site (GitHub Pages):** https://morgadoxss.github.io/controle-financeiro/
